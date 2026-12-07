@@ -12,6 +12,11 @@ def _normalize_discord_backend_url(raw: Optional[str]) -> Optional[str]:
     return url or None
 
 
+def parse_discord_ids(raw: Optional[str]) -> frozenset:
+    """Comma-separated Discord user IDs to a set of ints; blanks and non-numbers are skipped."""
+    return frozenset(int(part.strip()) for part in (raw or "").split(",") if part.strip().isdigit())
+
+
 class Config:
     """Configuration class for the SCMarket bot"""
 
@@ -34,6 +39,10 @@ class Config:
 
     # Error reporting (optional)
     BUGSNAG_API_KEY = (os.environ.get("BUGSNAG_API_KEY") or "").strip() or None
+
+    # Discord user IDs allowed to run the admin commands (comma-separated).
+    # Unset or empty means nobody is an admin (fail closed).
+    ADMIN_DISCORD_IDS = parse_discord_ids(os.environ.get("ADMIN_DISCORD_IDS"))
     
     # AWS SQS settings
     AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID")

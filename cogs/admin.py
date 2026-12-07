@@ -4,6 +4,7 @@ from discord import app_commands
 import logging
 
 from util.errors import send_ephemeral
+from util.config import Config
 
 logger = logging.getLogger('SCMarketBot.AdminCog')
 
@@ -16,18 +17,21 @@ logger = logging.getLogger('SCMarketBot.AdminCog')
 class Admin(commands.GroupCog, group_description="Bot maintenance tools (SC Market staff only)"):
     def __init__(self, bot):
         self.bot = bot
-        # Hardcoded authorized user ID
-        self.authorized_user_id = 100000000000000001
+        # Discord user IDs allowed to run admin commands (ADMIN_DISCORD_IDS)
+        self.authorized_user_ids = Config.ADMIN_DISCORD_IDS
         
-        # Log admin configuration on startup
-        logger.info(f"Admin cog initialized with authorized user ID: {self.authorized_user_id}")
+        # Log admin configuration on startup (the count, not the IDs)
+        if self.authorized_user_ids:
+            logger.info(f"Admin cog initialized with {len(self.authorized_user_ids)} admin user ID(s)")
+        else:
+            logger.warning("Admin cog initialized with no admins: set ADMIN_DISCORD_IDS")
         
     async def _check_permissions(self, interaction: discord.Interaction) -> bool:
         """Check if user has permission to use admin commands"""
         user_id = interaction.user.id
         
-        # Check if user ID matches the authorized ID
-        if user_id == self.authorized_user_id:
+        # Check if the user is one of the configured admins
+        if user_id in self.authorized_user_ids:
             logger.debug(f"User {user_id} ({interaction.user.name}) authorized by user ID")
             return True
         
@@ -38,7 +42,6 @@ class Admin(commands.GroupCog, group_description="Bot maintenance tools (SC Mark
         
         # Log unauthorized access attempt
         logger.warning(f"Unauthorized admin command attempt by user {user_id} ({interaction.user.name})")
-        logger.warning(f"Authorized user ID: {self.authorized_user_id}")
         
         return False
     
@@ -245,14 +248,14 @@ class Admin(commands.GroupCog, group_description="Bot maintenance tools (SC Mark
             
             # Configuration info
             embed.add_field(
-                name="Authorized User ID",
-                value=str(self.authorized_user_id),
+                name="Configured Admins",
+                value=str(len(self.authorized_user_ids)),
                 inline=True
             )
             
             embed.add_field(
                 name="Configuration Type",
-                value="Hardcoded User ID",
+                value="ADMIN_DISCORD_IDS env var",
                 inline=True
             )
             
