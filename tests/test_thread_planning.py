@@ -124,3 +124,21 @@ def test_bot_no_longer_dms_the_invite_itself():
     source = (pathlib.Path(__file__).resolve().parents[1] / "main.py").read_text()
     assert "You submitted an offer on SC Market" not in source
     assert "SOURCE_THREAD_INVITE" not in source
+
+
+# --- forum_thread_refusal ---------------------------------------------------
+
+from util.thread_planning import forum_thread_refusal  # noqa: E402
+
+
+def test_forum_hidden_from_everyone_is_allowed():
+    assert forum_thread_refusal(False, "'orders'") is None
+
+
+@pytest.mark.parametrize("everyone_can_view", [True, None])
+def test_public_or_unknown_forum_is_refused(everyone_can_view):
+    # Forum posts are visible to everyone who can see the forum (L11).
+    reason = forum_thread_refusal(everyone_can_view, "'orders' in guild X")
+    assert reason is not None
+    assert "'orders' in guild X" in reason
+    assert "@everyone" in reason

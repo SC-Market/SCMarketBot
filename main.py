@@ -20,6 +20,7 @@ from util.user_installs import UserInstallReporter
 from util.logging_config import LoggingConfig
 from util.thread_planning import (
     build_thread_name,
+    forum_thread_refusal,
     plan_thread_creation,
     STRATEGY_FORUM,
     STRATEGY_TEXT,
@@ -381,6 +382,20 @@ class SCMarket(Bot):
             # previously raised a TypeError and crash-looped into the DLQ); they open a post
             # from a starter message and return a ThreadWithMessage instead of a Thread.
             strategy = plan_thread_creation(channel.type)
+            if strategy == STRATEGY_FORUM:
+                # Forum posts are public to everyone who can see the forum, so
+                # only a forum hidden from @everyone may hold order threads.
+                try:
+                    everyone_can_view = channel.permissions_for(guild.default_role).view_channel
+                except Exception as e:
+                    logger.warning(f"Couldn't read @everyone's access to forum {channel_id}: {e}")
+                    everyone_can_view = None
+                refusal = forum_thread_refusal(
+                    everyone_can_view, f"'{getattr(channel, 'name', channel_id)}' in guild {guild.name}"
+                )
+                if refusal:
+                    logger.warning(refusal)
+                    return Result(error=refusal)
             try:
                 if strategy == STRATEGY_FORUM:
                     created = await channel.create_thread(

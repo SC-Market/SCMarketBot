@@ -49,6 +49,24 @@ def plan_thread_creation(channel_type: object) -> str:
     return STRATEGY_UNSUPPORTED
 
 
+def forum_thread_refusal(everyone_can_view: Optional[bool], channel_label: str) -> Optional[str]:
+    """Why an order thread must not open in this forum channel, or None.
+
+    Forum posts can't be private: everyone who can see the forum can read
+    every post, and with it the order chat. So a forum is only used when
+    @everyone can't view it (a staff-only forum). None (the bot
+    couldn't tell) is treated as public.
+    """
+    if everyone_can_view is False:
+        return None
+    return (
+        f"Order threads can't open in the forum channel {channel_label}: forum posts are "
+        f"visible to everyone who can see the forum, and @everyone can see this one. "
+        f"Pick a text channel (orders get private threads there), or hide the forum "
+        f"from @everyone."
+    )
+
+
 def build_thread_name(offer: dict) -> str:
     """Build the thread name for an order/offer, e.g. ``order-5e9fc632``.
 

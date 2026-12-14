@@ -99,7 +99,10 @@ def threads_message(owner_label: str, org, moved_from) -> str:
     ]
     if moved_from:
         lines.append(f"-# They used to open in <#{moved_from['channel_id']}>; that channel no longer gets new threads.")
-    lines.append("-# Forum channels work too: each order becomes a post.")
+    lines.append(
+        "-# Forum channels work only when @everyone can't see them: each order becomes a post, "
+        "and forum posts are visible to everyone who can see the forum."
+    )
     return "\n".join(lines)
 
 
