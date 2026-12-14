@@ -74,7 +74,8 @@ async def internal_fetch(url, params=None, session=None):
 
         async with tempsession.get(
                 f"{Config.discord_backend_base()}{url}",
-                params=params
+                params=params,
+                headers=Config.discord_backend_headers(),
         ) as resp:
             if not resp.ok:
                 logger.warning(f"Internal API returned non-OK status: {resp.status} for {url}")
@@ -123,6 +124,7 @@ async def internal_post(url, params=None, json=None, session=None):
                 f"{Config.discord_backend_base()}{url}",
                 params=params,
                 json=json,
+                headers=Config.discord_backend_headers(),
         ) as resp:
             if not resp.ok:
                 logger.warning(f"Internal API returned non-OK status: {resp.status} for {url}")

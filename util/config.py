@@ -17,6 +17,9 @@ def parse_discord_ids(raw: Optional[str]) -> frozenset:
     return frozenset(int(part.strip()) for part in (raw or "").split(",") if part.strip().isdigit())
 
 
+DISCORD_APP_SECRET_HEADER = "X-Discord-App-Secret"
+
+
 class Config:
     """Configuration class for the SCMarket bot"""
 
@@ -36,6 +39,11 @@ class Config:
     # TODO: revert to _normalize_discord_backend_url(os.environ.get(...)) once the
     # deployment's DISCORD_BACKEND_URL env is corrected to http://localhost:8081.
     DISCORD_BACKEND_URL: str = "http://localhost:8081"
+
+    # Shared secret for discord_app (sent as X-Discord-App-Secret on every
+    # request to DISCORD_BACKEND_URL). Optional: unset sends no header, so this
+    # stays inert until the backend and the bot are both configured with it.
+    DISCORD_APP_SECRET = (os.environ.get("DISCORD_APP_SECRET") or "").strip() or None
 
     # Error reporting (optional)
     BUGSNAG_API_KEY = (os.environ.get("BUGSNAG_API_KEY") or "").strip() or None
@@ -81,6 +89,13 @@ class Config:
                 issues['AWS_CREDENTIALS'] = 'AWS credentials are required when SQS is enabled'
 
         return issues
+
+    @classmethod
+    def discord_backend_headers(cls) -> Dict[str, str]:
+        """Headers for every request to DISCORD_BACKEND_URL (the shared secret, when set)."""
+        if not cls.DISCORD_APP_SECRET:
+            return {}
+        return {DISCORD_APP_SECRET_HEADER: cls.DISCORD_APP_SECRET}
 
     @classmethod
     def discord_backend_base(cls) -> str:

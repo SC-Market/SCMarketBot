@@ -48,6 +48,7 @@ class Claims(commands.Cog):
                 async with session.post(
                     f"{DISCORD_BACKEND_URL}/claim/{claim_type}",
                     json=body,
+                    headers=Config.discord_backend_headers(),
                 ) as resp:
                     data = await resp.json()
 

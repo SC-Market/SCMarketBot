@@ -18,7 +18,7 @@ async def request(method: str, path: str, json: Optional[dict] = None) -> Tuple[
     url = f"{Config.discord_backend_base()}/channel-setups{path}"
     try:
         async with aiohttp.ClientSession(timeout=REQUEST_TIMEOUT) as session:
-            async with session.request(method, url, json=json) as resp:
+            async with session.request(method, url, json=json, headers=Config.discord_backend_headers()) as resp:
                 try:
                     body = await resp.json(content_type=None)
                 except ValueError:

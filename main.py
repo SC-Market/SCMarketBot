@@ -167,7 +167,8 @@ class SCMarket(Bot):
                     
                     async with self.session.post(
                         f'{Config.discord_backend_base()}/threads/message',
-                        json=payload
+                        json=payload,
+                        headers=Config.discord_backend_headers(),
                     ) as resp:
                         response_data = await resp.read()
                         logger.debug(f"Backend response status: {resp.status}, response: {response_data}")
@@ -251,6 +252,7 @@ class SCMarket(Bot):
                 
                 async with session.get(
                         f'{Config.discord_backend_base()}/threads/user/{member.id}',
+                        headers=Config.discord_backend_headers(),
                 ) as resp:
                     if not resp.ok:
                         logger.error(f"Failed to fetch threads for user {member.id}: {resp.status} - {resp.reason}")
