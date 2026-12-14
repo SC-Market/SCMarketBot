@@ -35,11 +35,9 @@ class Admin(commands.GroupCog, group_description="Bot maintenance tools (SC Mark
             logger.debug(f"User {user_id} ({interaction.user.name}) authorized by user ID")
             return True
         
-        # Check if user is bot owner (fallback)
-        if interaction.user.id == self.bot.application_id:
-            logger.debug(f"User {user_id} ({interaction.user.name}) is bot owner")
-            return True
-        
+        # Only ADMIN_DISCORD_IDS. (A "bot owner" fallback compared the user
+        # with the application ID, which is never a user, so it was removed.)
+
         # Log unauthorized access attempt
         logger.warning(f"Unauthorized admin command attempt by user {user_id} ({interaction.user.name})")
         
